@@ -3,234 +3,478 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-Commerce Website</title>
-    
+    <title>{% block title %}ShopNest — Modern Online Store{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
         :root {
-            --background: #f5f7fa;
-            --color: #22223b;
-            --primary-color: #4f8cff;
-            --accent-color: #ff6f61;
-            --card-bg: #fff;
-            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-muted: #f1f5f9;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-soft: #eef2ff;
+            --accent: #0f172a;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.12);
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: "Poppins", Arial, sans-serif;
-            background: var(--background);
-            color: var(--color);
-            line-height: 1.7;
-            letter-spacing: 0.5px;
-            margin: 0;
-        }
-        header {
-            background: var(--primary-color);
-            color: #fff;
-            box-shadow: var(--shadow);
-        }
-        .navbar {
-            border-radius: 0 0 16px 16px;
-            padding: 0.75rem 1.5rem;
-        }
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.5rem;
-            color: #fff !important;
-        }
-        .navbar-nav .nav-link {
-            color: #fff !important;
-            font-weight: 500;
-            margin-right: 1rem;
-            transition: color 0.2s;
-        }
-        .navbar-nav .nav-link:hover {
-            color: var(--accent-color) !important;
-        }
-        .search-bar {
-            display: flex;
-            align-items: center;
-            margin-left: auto;
-        }
-        .search-input {
-            padding: 0.5rem 2.5rem 0.5rem 1rem;
-            border: 1px solid #e0e0e0;
-            border-radius: 24px;
-            width: 220px;
-            font-size: 1rem;
-            background: #fff;
-            color: var(--color);
-            margin-right: 0.5rem;
-        }
-        .search-input:focus {
-            border-color: var(--primary-color);
-            outline: none;
-        }
-        .search-icon {
-            color: var(--primary-color);
-            font-size: 1.2rem;
-        }
-        main {
-            max-width: 1200px;
-            margin: 32px auto;
-            padding: 24px;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-        }
-        section {
-            margin-bottom: 48px;
-        }
-        .product-list {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 32px;
-        }
-        .product-item {
-            border: none;
-            border-radius: 16px;
-            padding: 24px;
-            text-align: center;
-            background: var(--card-bg);
-            box-shadow: var(--shadow);
-            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, .brand-font {
+            font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Navbar */
+        .site-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-brand {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: var(--text) !important;
+            display: inline-flex;
             align-items: center;
+            gap: 10px;
         }
-        .product-item:hover {
-            transform: translateY(-4px) scale(1.03);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
         }
-        .product-item img {
-            border-radius: 12px;
-            margin-bottom: 16px;
-            max-width: 220px;
-            height: auto;
-        }
-        .btn {
-            font-size: 1rem;
+
+        .nav-link {
+            color: var(--text-muted) !important;
             font-weight: 500;
-            border-radius: 24px;
-            padding: 0.5rem 1.5rem;
-            margin: 0.25rem;
-            transition: background 0.2s, color 0.2s;
+            font-size: 0.94rem;
+            padding: 0.5rem 0.85rem !important;
+            border-radius: 10px;
+            transition: all 0.18s ease;
         }
-        .btn-outline-dark {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text) !important;
+            background: var(--surface-muted);
         }
-        .btn-outline-dark:hover {
-            background: var(--primary-color);
-            color: #fff;
+
+        .nav-search {
+            position: relative;
+            flex: 1;
+            max-width: 380px;
         }
-        .btn-dark {
-            background: var(--accent-color);
+
+        .nav-search input {
+            width: 100%;
+            height: 42px;
+            padding: 0 46px 0 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-muted);
+            font-size: 0.92rem;
+            color: var(--text);
+            transition: all 0.18s ease;
+        }
+
+        .nav-search input:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+
+        .nav-search button {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
             border: none;
+            background: var(--primary);
             color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: background 0.18s ease;
         }
-        .btn-dark:hover {
-            background: #ff3b2e;
+
+        .nav-search button:hover {
+            background: var(--primary-dark);
         }
-        h3, h1, h2 {
-            font-family: "Poppins", Arial, sans-serif;
+
+        .cart-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-soft);
+            color: var(--primary) !important;
+            font-weight: 600 !important;
+            border-radius: 999px !important;
+            padding: 0.45rem 1rem !important;
+        }
+
+        .cart-link:hover {
+            background: var(--primary) !important;
+            color: #fff !important;
+        }
+
+        .cart-badge {
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-link:hover .cart-badge {
+            background: #fff;
+            color: var(--primary);
+        }
+
+        .btn-brand {
+            background: var(--primary);
+            color: #fff;
+            border: none;
             font-weight: 600;
-            color: var(--primary-color);
-            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            padding: 0.6rem 1.25rem;
+            transition: all 0.18s ease;
         }
-        p, td, th {
-            color: var(--color);
-            font-size: 1rem;
+
+        .btn-brand:hover {
+            background: var(--primary-dark);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
         }
-        @media (max-width: 768px) {
-            main {
-                padding: 8px;
-                border-radius: 0;
-            }
-            .product-list {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-            .navbar {
-                padding: 0.5rem 0.5rem;
-            }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 0.6rem 1.25rem;
+            transition: all 0.18s ease;
         }
-        @media (max-width: 480px) {
-            .search-input {
-                width: 100px;
-            }
-            .product-item img {
-                max-width: 120px;
-            }
+
+        .btn-ghost:hover {
+            background: var(--surface-muted);
+            color: var(--text);
+            border-color: #cbd5e1;
+        }
+
+        .page-main {
+            flex: 1;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 20px 56px;
+        }
+
+        .surface-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Alerts */
+        .flash-stack {
+            max-width: 1280px;
+            margin: 16px auto 0;
+            padding: 0 20px;
+        }
+
+        .flash-alert {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.93rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Footer */
+        .site-footer {
+            background: #fff;
+            border-top: 1px solid var(--border);
+            padding: 36px 20px;
+            margin-top: auto;
+        }
+
+        .site-footer .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .footer-muted {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .badge-trust {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--surface-muted);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Toast */
+        .toast-notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1090;
+            min-width: 260px;
+            max-width: 380px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: var(--text);
+            color: #fff;
+            font-size: 0.92rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .toast-notification.error {
+            background: var(--danger);
+        }
+
+        .toast-notification.success {
+            background: #0f172a;
         }
     </style>
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="/">
-                    <i class="fas fa-store"></i> E-Commerce
+    <header class="site-navbar">
+        <nav class="navbar navbar-expand-lg py-2 px-3 px-lg-4">
+            <div class="container-fluid" style="max-width: 1280px;">
+                <a class="navbar-brand" href="{% url 'home' %}">
+                    <span class="brand-mark"><i class="fa-solid fa-bag-shopping"></i></span>
+                    ShopNest
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <div class="collapse navbar-collapse gap-3 mt-3 mt-lg-0" id="navbarNav">
+                    <form class="nav-search mx-lg-auto my-2 my-lg-0" method="GET" action="{% url 'home' %}" role="search">
+                        <input type="search" name="q" value="{{ search_query|default:'' }}" placeholder="Search products..." aria-label="Search products">
+                        <button type="submit" aria-label="Search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+
+                    <ul class="navbar-nav align-items-lg-center gap-1 ms-lg-2">
                         <li class="nav-item">
-                            <a class="nav-link" href="/">Home</a>
+                            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">Shop</a>
                         </li>
+
                         {% if user.is_authenticated %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'order_list' %}"><i class="fas fa-cart-plus"></i> Cart</a>
+                                <a class="nav-link cart-link" href="{% url 'order_list' %}">
+                                    <i class="fa-solid fa-cart-shopping"></i>
+                                    <span>Cart</span>
+                                    <span class="cart-badge" id="cart-badge">{{ cart_count|default:0 }}</span>
+                                </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'user_logout' %}">Logout</a>
+                            <li class="nav-item dropdown ms-lg-1">
+                                <a class="nav-link dropdown-toggle fw-semibold text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-regular fa-circle-user me-1"></i>{{ user.username }}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border rounded-3 mt-2">
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{% url 'order_list' %}">
+                                            <i class="fa-solid fa-bag-shopping me-2 text-muted"></i>My Cart
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="POST" action="{% url 'user_logout' %}" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item py-2 text-danger">
+                                                <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </li>
                         {% else %}
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'user_login' %}">Login</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'user_register' %}">Register</a>
+                            <li class="nav-item ms-lg-1">
+                                <a class="btn btn-brand btn-sm px-3 py-2" href="{% url 'user_register' %}">Sign up</a>
                             </li>
                         {% endif %}
                     </ul>
-                    <div class="search-bar">
-                        <input class="search-input" type="search" placeholder="Search products..." aria-label="Search">
-                        <button class="btn btn-outline-dark" type="button" onclick="alert('Search functionality not implemented');">
-                            <i class="fas fa-search search-icon"></i>
-                        </button>
-                    </div>
-                    {% if user.is_authenticated %}
-                        <span class="ms-3 fw-bold">Welcome, {{ user.username }}</span>
-                    {% endif %}
                 </div>
             </div>
         </nav>
     </header>
 
-    <main>
-        <!-- Hero Section -->
-        {% if request.path == '/' %}
-        <section class="py-5 text-center" style="background: linear-gradient(90deg, #4f8cff 0%, #ff6f61 100%); border-radius: 12px; margin-bottom: 32px; color: #fff;">
-            <div class="container">
-                <h1 class="display-4 fw-bold mb-3">Welcome to Your E-Commerce Store</h1>
-                <p class="lead mb-4">Discover the best products, enjoy seamless shopping, and experience modern design.</p>
-                <a href="#products" class="btn btn-dark btn-lg">Shop Now</a>
+    {% if messages %}
+    <div class="flash-stack">
+        {% for message in messages %}
+            <div class="alert alert-{% if 'error' in message.tags %}danger{% elif 'success' in message.tags %}success{% elif 'warning' in message.tags %}warning{% else %}info{% endif %} alert-dismissible fade show flash-alert d-flex align-items-center gap-2 mb-2" role="alert">
+                {% if 'error' in message.tags %}
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                {% elif 'success' in message.tags %}
+                    <i class="fa-solid fa-circle-check"></i>
+                {% elif 'warning' in message.tags %}
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-info"></i>
+                {% endif %}
+                <span>{{ message }}</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-        </section>
-        {% endif %}
-        {% block content %}
-        <!-- Content goes here -->
-        {% endblock content %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="page-main">
+        {% block content %}{% endblock content %}
     </main>
-    
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="brand-mark" style="width:26px;height:26px;font-size:0.75rem;border-radius:8px;">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </span>
+                    <span class="fw-bold brand-font">ShopNest</span>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge-trust"><i class="fa-solid fa-shield-halved text-success"></i> SSL Secured</span>
+                <span class="badge-trust"><i class="fa-solid fa-lock text-primary"></i> Razorpay Protected</span>
+                <span class="badge-trust"><i class="fa-solid fa-truck-fast text-dark"></i> Fast Delivery</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast-notification" role="status" aria-live="polite">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-success"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMessage) return;
+
+            toastMessage.textContent = message;
+            toast.className = 'toast-notification show ' + type;
+            toastIcon.className = type === 'error'
+                ? 'fa-solid fa-circle-exclamation'
+                : 'fa-solid fa-circle-check text-success';
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.className = 'toast-notification';
+            }, 3000);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

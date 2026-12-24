@@ -1,71 +1,174 @@
- {% extends 'base.html' %}
+{% extends 'base.html' %}
+
+{% block title %}{{ detail.name }} — ShopNest{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 36px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .detail-media {
+        background: var(--surface-muted);
+        border-radius: 18px;
+        aspect-ratio: 4 / 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        overflow: hidden;
+    }
+
+    .detail-media img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .detail-price {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .perk-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+    .related-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .related-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .related-media {
+        aspect-ratio: 4 / 3;
+        background: var(--surface-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+    }
+
+    .related-media img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<main>
-    <main>
-        <section id="product-detail" style="padding: 32px; background: #f5f7fa;">
-            <div class="product-container" style="max-width: 480px; margin: auto; padding: 32px; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.08); border-radius: 16px;">
-                <div class="product-image mb-3">
-                    <img src="{{ detail.image.url }}" alt="{{ detail.name }}" style="width: 100%; max-width: 220px; height: auto; border-radius: 12px; margin: auto; display: block;">
-                </div>
-                <div class="product-info mt-3">
-                    <h3 class="mb-2">{{ detail.name }}</h3>
-                    <p class="mb-3 text-secondary">{{ detail.desc }}</p>
-                    <p class="mb-3 fw-bold">₹ {{ detail.price }}</p>
-                    {% if user.is_authenticated %}
-                        <a href="{% url 'add_to_cart' detail.id %}" class="btn btn-outline-dark">Add to Cart</a>
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Shop</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ detail.name }}</li>
+    </ol>
+</nav>
+
+<section class="detail-card">
+    <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+            <div class="detail-media">
+                {% if detail.image %}
+                    <img src="{{ detail.image.url }}" alt="{{ detail.name }}">
+                {% else %}
+                    <i class="fa-regular fa-image" style="font-size: 3.5rem; color: #94a3b8;"></i>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-semibold mb-3">
+                <i class="fa-solid fa-circle-check me-1"></i> In Stock
+            </span>
+            <h1 class="h2 fw-bold mb-3">{{ detail.name }}</h1>
+            <p class="text-muted mb-4" style="line-height: 1.75;">{{ detail.desc }}</p>
+            <div class="detail-price mb-4">₹{{ detail.price }}</div>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_to_cart' detail.id %}" class="btn btn-brand px-4 py-2">
+                        <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                    </a>
+                {% else %}
+                    <button type="button" class="btn btn-brand px-4 py-2" data-bs-toggle="modal" data-bs-target="#loginModal">
+                        <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                    </button>
+                {% endif %}
+                <a href="{% url 'home' %}" class="btn btn-ghost px-4 py-2">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Back to Shop
+                </a>
+            </div>
+
+            <div class="border-top pt-3 d-grid gap-2">
+                <div class="perk-row"><i class="fa-solid fa-shield-halved text-primary"></i> Secure Razorpay payment verification</div>
+                <div class="perk-row"><i class="fa-solid fa-rotate-left text-primary"></i> Easy returns within 7 days</div>
+                <div class="perk-row"><i class="fa-solid fa-truck-fast text-primary"></i> Fast dispatch across India</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if related_products %}
+<section class="mt-5">
+    <h2 class="h5 fw-bold mb-3">You might also like</h2>
+    <div class="row g-3">
+        {% for item in related_products %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'cart_detail' item.id %}" class="related-card">
+                <div class="related-media">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
                     {% else %}
-                        <a href="#" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#loginModal">Add to Cart</a>
+                        <i class="fa-regular fa-image text-muted fs-3"></i>
                     {% endif %}
                 </div>
-            </div>
-        </section>
-    </main>
-    
-<!-- Modal Structure -->
+                <div class="p-3">
+                    <div class="fw-semibold text-truncate mb-1">{{ item.name }}</div>
+                    <div class="fw-bold text-primary">₹{{ item.price }}</div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Login Modal -->
 <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content rounded-4 shadow-lg">
-            <div class="modal-header bg-light">
-                <h5 class="modal-title fw-bold text-primary" id="loginModalLabel">Login Required</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold" id="loginModalLabel">Sign in required</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body text-dark">
-                <p>Please log in to add items to your cart.</p>
+            <div class="modal-body text-muted">
+                Please log in to add <strong>{{ detail.name }}</strong> to your cart.
             </div>
-            <div class="modal-footer bg-light border-top">
-                <a href="{% url 'user_login' %}?next={% url 'cart_detail' detail.id %}" class="btn btn-dark">Login</a>
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Close</button>
+                <a href="{% url 'user_login' %}?next={% url 'cart_detail' detail.id %}" class="btn btn-brand">Login</a>
             </div>
         </div>
     </div>
 </div>
-
-<style>
-    .modal-content {
-        border: none;
-        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-    }
-    .modal-header {
-        padding: 1.5rem 2rem;
-        border-bottom: 1px solid #e0e0e0;
-    }
-    .modal-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-    }
-    .modal-body {
-        padding: 1.25rem 2rem;
-    }
-    .modal-footer {
-        padding: 1rem 2rem;
-        border-top: 1px solid #e0e0e0;
-        display: flex;
-        justify-content: flex-end;
-    }
-</style>
-
-<!-- Font Awesome for Close Icon -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    
-{% endblock content %} 
+{% endblock content %}

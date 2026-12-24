@@ -23,7 +23,7 @@ class CartModel(models.Model):
     
 
 class Order(models.Model):
-    cart = models.ForeignKey(CartModel, on_delete=models.CASCADE)
+    cart = models.ForeignKey(CartModel, on_delete=models.SET_NULL, null=True, blank=True)
     order_date = models.DateTimeField(auto_now_add=True)  
     quantity = models.PositiveIntegerField(default=1)    
     status = models.CharField(max_length=20, default='Pending')  

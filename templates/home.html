@@ -1,182 +1,357 @@
 {% extends 'base.html' %}
 
+{% block title %}{% if search_query %}Search: {{ search_query }} — ShopNest{% else %}ShopNest — Curated Essentials{% endif %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-banner {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        background: linear-gradient(125deg, #0f172a 0%, #1e1b4b 55%, #4f46e5 100%);
+        color: #fff;
+        padding: 52px 44px;
+        margin-bottom: 36px;
+        box-shadow: var(--shadow-md);
+    }
+
+    .hero-banner::after {
+        content: "";
+        position: absolute;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(124, 58, 237, 0.45) 0%, rgba(124, 58, 237, 0) 70%);
+        top: -80px;
+        right: -60px;
+        pointer-events: none;
+    }
+
+    .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        margin-bottom: 18px;
+    }
+
+    .hero-title {
+        font-size: clamp(1.9rem, 3.8vw, 3rem);
+        font-weight: 800;
+        line-height: 1.12;
+        margin-bottom: 14px;
+        max-width: 620px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.05rem;
+        color: rgba(255, 255, 255, 0.82);
+        max-width: 520px;
+        margin-bottom: 26px;
+    }
+
+    .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    @media (max-width: 1100px) {
+        .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+        .hero-banner { padding: 36px 24px; }
+        .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    }
+
+    @media (max-width: 480px) {
+        .product-grid { grid-template-columns: 1fr; }
+    }
+
+    .product-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: #cbd5e1;
+    }
+
+    .product-media {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: var(--surface-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 16px;
+    }
+
+    .product-media img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: transform 0.28s ease;
+    }
+
+    .product-card:hover .product-media img {
+        transform: scale(1.05);
+    }
+
+    .media-placeholder {
+        color: #94a3b8;
+        font-size: 2.2rem;
+    }
+
+    .product-body {
+        padding: 16px 18px 18px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .product-name {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        text-decoration: none;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+
+    .product-name:hover {
+        color: var(--primary);
+    }
+
+    .product-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 14px;
+        min-height: 2.55em;
+    }
+
+    .product-price {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 14px;
+    }
+
+    .product-actions {
+        margin-top: auto;
+        display: flex;
+        gap: 8px;
+    }
+
+    .product-actions .btn-brand,
+    .product-actions .btn-ghost {
+        padding: 0.52rem 0.9rem;
+        font-size: 0.86rem;
+        border-radius: 10px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 64px 24px;
+        background: var(--surface);
+        border: 1px dashed #cbd5e1;
+        border-radius: 20px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<main>
-    <section id="products">
-        <div class="product-list">
-            {% for obj in products %}
-            <div class="product-item">
-                <img src="{{ obj.image.url }}" alt="{{ obj.name }}" style="max-width: 100%; height: auto;">
-                <br><br>
-                <h3>{{ obj.name }}</h3>
-                <h3>₹ {{ obj.price }}</h3>
-                {% if user.is_authenticated %}
-                    <button class="btn btn-outline-dark add-to-cart" onclick="addToCartAjax({{ obj.id }}, '{{ obj.name }}')">Add to Cart</button>
-                {% else %}
-                    <button class="btn btn-outline-dark add-to-cart" data-bs-toggle="modal" data-bs-target="#loginModal">Add to Cart</button>
-                {% endif %}
-                <a href="{% url 'cart_detail' obj.id %}" class="btn btn-dark">View</a>
-            </div>
-            {% endfor %}
+{% if not search_query %}
+<section class="hero-banner">
+    <div class="position-relative" style="z-index: 1;">
+        <span class="hero-eyebrow"><i class="fa-solid fa-sparkles"></i> Curated Collection 2026</span>
+        <h1 class="hero-title">Everything you need, delivered effortlessly.</h1>
+        <p class="hero-subtitle">Discover quality products with transparent pricing, instant cart updates, and Razorpay-secured checkout.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="#products" class="btn btn-light fw-bold px-4 py-2 rounded-3">
+                Shop Now <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'user_register' %}" class="btn btn-outline-light fw-semibold px-4 py-2 rounded-3">
+                Create Account
+            </a>
+            {% endif %}
         </div>
-    </section>
-</main>
+    </div>
+</section>
+{% endif %}
 
-<!-- Toast Notification -->
-<div id="toast" class="toast-notification">
-    <span id="toast-message"></span>
-</div>
+<section id="products">
+    <div class="section-header">
+        <div>
+            {% if search_query %}
+                <h2 class="h4 fw-bold mb-1">Search results for “{{ search_query }}”</h2>
+                <p class="text-muted small mb-0">{{ result_count }} product{{ result_count|pluralize }} found</p>
+            {% else %}
+                <h2 class="h4 fw-bold mb-1">Featured Products</h2>
+                <p class="text-muted small mb-0">Handpicked items ready to ship</p>
+            {% endif %}
+        </div>
+        {% if search_query %}
+            <a href="{% url 'home' %}" class="btn btn-ghost btn-sm">
+                <i class="fa-solid fa-xmark me-1"></i> Clear search
+            </a>
+        {% endif %}
+    </div>
 
-<!-- Modal Structure -->
+    {% if products %}
+    <div class="product-grid">
+        {% for obj in products %}
+        <article class="product-card">
+            <a href="{% url 'cart_detail' obj.id %}" class="product-media text-decoration-none">
+                {% if obj.image %}
+                    <img src="{{ obj.image.url }}" alt="{{ obj.name }}" loading="lazy">
+                {% else %}
+                    <span class="media-placeholder"><i class="fa-regular fa-image"></i></span>
+                {% endif %}
+            </a>
+            <div class="product-body">
+                <a href="{% url 'cart_detail' obj.id %}" class="product-name">{{ obj.name }}</a>
+                <p class="product-desc">{{ obj.desc }}</p>
+                <div class="product-price">₹{{ obj.price }}</div>
+                <div class="product-actions">
+                    {% if user.is_authenticated %}
+                        <button
+                            type="button"
+                            class="btn btn-brand flex-grow-1 js-add-to-cart"
+                            data-product-id="{{ obj.id }}"
+                        >
+                            <i class="fa-solid fa-cart-plus me-1"></i> Add to Cart
+                        </button>
+                    {% else %}
+                        <button
+                            type="button"
+                            class="btn btn-brand flex-grow-1"
+                            data-bs-toggle="modal"
+                            data-bs-target="#loginModal"
+                        >
+                            <i class="fa-solid fa-cart-plus me-1"></i> Add to Cart
+                        </button>
+                    {% endif %}
+                    <a href="{% url 'cart_detail' obj.id %}" class="btn btn-ghost" title="View product">
+                        <i class="fa-regular fa-eye"></i>
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="mb-3" style="font-size: 2.5rem; color: #94a3b8;">
+            <i class="fa-solid fa-box-open"></i>
+        </div>
+        <h3 class="h5 fw-bold mb-2">No products found</h3>
+        <p class="text-muted mb-3">
+            {% if search_query %}
+                We couldn’t find any products matching “{{ search_query }}”.
+            {% else %}
+                Products will appear here once added to the store.
+            {% endif %}
+        </p>
+        {% if search_query %}
+            <a href="{% url 'home' %}" class="btn btn-brand">Browse all products</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+<!-- Login Required Modal -->
 <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content rounded-4 shadow-lg">
-            <div class="modal-header bg-light">
-                <h5 class="modal-title fw-bold text-primary" id="loginModalLabel">Login Required</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold" id="loginModalLabel">Sign in to continue</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body text-dark">
-                <p>Please log in to add items to your cart.</p>
+            <div class="modal-body text-muted">
+                Please log in to add items to your cart and complete your order securely.
             </div>
-            <div class="modal-footer bg-light border-top">
-                <a href="{% url 'user_login' %}?next={% url 'home' %}" class="btn btn-dark">Login</a>
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Close</button>
+                <a href="{% url 'user_login' %}?next={% url 'home' %}" class="btn btn-brand">Login</a>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
 
-<style>
-    .modal-content {
-        border: none;
-        box-shadow: var(--shadow);
-    }
-    .modal-header {
-        padding: 1.5rem 2rem;
-        border-bottom: 1px solid #e0e0e0;
-    }
-    .modal-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-    }
-    .modal-body {
-        padding: 1.25rem 2rem;
-    }
-    .modal-footer {
-        padding: 1rem 2rem;
-        border-top: 1px solid #e0e0e0;
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    /* Toast Notification Styles */
-    .toast-notification {
-        visibility: hidden;
-        min-width: 250px;
-        background-color: #333;
-        color: #fff;
-        text-align: center;
-        border-radius: 4px;
-        padding: 16px;
-        position: fixed;
-        z-index: 1000;
-        left: 50%;
-        bottom: 30px;
-        margin-left: -125px;
-        font-size: 15px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-
-    .toast-notification.show {
-        visibility: visible;
-        -webkit-animation: slidein 0.5s, slideout 0.5s 2.5s;
-        animation: slidein 0.5s, slideout 0.5s 2.5s;
-    }
-
-    @-webkit-keyframes slidein {
-        from {
-            bottom: 0;
-            opacity: 0;
-        }
-        to {
-            bottom: 30px;
-            opacity: 1;
-        }
-    }
-
-    @keyframes slidein {
-        from {
-            bottom: 0;
-            opacity: 0;
-        }
-        to {
-            bottom: 30px;
-            opacity: 1;
-        }
-    }
-
-    @-webkit-keyframes slideout {
-        from {
-            bottom: 30px;
-            opacity: 1;
-        }
-        to {
-            bottom: 0;
-            opacity: 0;
-        }
-    }
-
-    @keyframes slideout {
-        from {
-            bottom: 30px;
-            opacity: 1;
-        }
-        to {
-            bottom: 0;
-            opacity: 0;
-        }
-    }
-</style>
-
+{% block extra_js %}
 <script>
-function addToCartAjax(productId, productName) {
-    const formData = new FormData();
-    formData.append('product_id', productId);
-    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+document.querySelectorAll('.js-add-to-cart').forEach((button) => {
+    button.addEventListener('click', () => {
+        const productId = button.dataset.productId;
+        const originalHtml = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Adding';
 
-    fetch('{% url 'add_to_cart_ajax' %}', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': '{{ csrf_token }}'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showToast(data.message, 'success');
-        } else {
-            showToast(data.message, 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Error adding to cart', 'error');
+        const formData = new FormData();
+        formData.append('product_id', productId);
+
+        fetch('{% url "add_to_cart_ajax" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                const badge = document.getElementById('cart-badge');
+                if (badge && typeof data.cart_count === 'number') {
+                    badge.textContent = data.cart_count;
+                }
+            } else {
+                showToast(data.message || 'Could not add item to cart.', 'error');
+            }
+        })
+        .catch(() => {
+            showToast('Network error. Please try again.', 'error');
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.innerHTML = originalHtml;
+        });
     });
-}
-
-function showToast(message, type = 'success') {
-    const toast = document.getElementById('toast');
-    const toastMessage = document.getElementById('toast-message');
-    
-    toastMessage.textContent = message;
-    toast.className = 'toast-notification show';
-    
-    // Auto-hide after 3 seconds
-    setTimeout(() => {
-        toast.className = 'toast-notification';
-    }, 3000);
-}
+});
 </script>
-
 {% endblock %}

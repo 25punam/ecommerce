@@ -1,308 +1,201 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout Page</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+{% extends 'base.html' %}
 
-    <style>
-        :root {
-            --background: #f5f7fa;
-            --primary-color: #4f8cff;
-            --accent-color: #ff6f61;
-            --card-bg: #fff;
-            --shadow: 0 4px 24px rgba(0,0,0,0.08);
-        }
-        body {
-            background: var(--background);
-            font-family: "Poppins", Arial, sans-serif;
-            color: #22223b;
-            margin: 0;
-        }
-        .checkout-container {
-            max-width: 600px;
-            margin: 48px auto;
-            padding: 32px;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-        }
-        .section-title {
-            font-size: 2rem;
-            margin-bottom: 24px;
-            font-weight: 600;
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 8px;
-        }
-        .form-label {
-            font-weight: 500;
-            color: var(--primary-color);
-        }
-        .form-control {
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            font-size: 1rem;
-            border: 1px solid #e0e0e0;
-            margin-bottom: 1rem;
-        }
-        .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 2px rgba(79,140,255,0.15);
-        }
-        .order-summary {
-            margin-top: 24px;
-            padding: 20px;
-            border-radius: 12px;
-            background: #f7f7f7;
-            box-shadow: var(--shadow);
-        }
-        .payment-option {
-            margin-bottom: 18px;
-        }
-        .btn-primary {
-            background: var(--primary-color);
-            border: none;
-            padding: 0.75rem 2rem;
-            font-size: 1.1rem;
-            border-radius: 24px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        .btn-primary:hover {
-            background: #2563eb;
-        }
-        .btn-outline-dark {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            border-radius: 24px;
-            font-weight: 500;
-        }
-        .btn-outline-dark:hover {
-            background: var(--primary-color);
-            color: #fff;
-        }
-        h1, h2, h3 {
-            font-family: "Poppins", Arial, sans-serif;
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-        @media (max-width: 768px) {
-            .checkout-container {
-                padding: 12px;
-                border-radius: 0;
-            }
-        }
-    </style>
+{% block title %}Checkout — ShopNest{% endblock %}
 
-    </style>
-</head>
-<body>
+{% block extra_css %}
+<style>
+    .checkout-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: var(--shadow-sm);
+    }
 
-    <div class="checkout-container">
-       
-        <div class="checkout-header">
-            <h1>Checkout Page</h1>
-        </div>
+    .checkout-card .form-control {
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 0.7rem 0.95rem;
+        font-size: 0.95rem;
+    }
 
-        <form id="checkout-form" method="post">
-            
-            {% csrf_token %}
-            <div class="layout">
-                <div class="billing-section">
-                    <h3 class="section-title">Billing Information</h3>
-                    <div class="form-group row">
-                        <div class="col-6">
-                            <label for="first-name" class="form-label">First Name</label>
-                            <input type="text" id="first-name" name="first_name" class="form-control" required placeholder="Enter your first name">
-                        </div>
-                        <div class="col-6">
-                            <label for="last-name" class="form-label">Last Name</label>
-                            <input type="text" id="last-name" name="last_name" class="form-control" required placeholder="Enter your last name">
-                        </div>
+    .checkout-card .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .payment-choice {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border: 2px solid var(--primary);
+        background: var(--primary-soft);
+        border-radius: 14px;
+        cursor: pointer;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.92rem;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Checkout</h1>
+        <p class="text-muted small mb-0">Complete your shipping details to proceed to payment</p>
+    </div>
+    <a href="{% url 'order_list' %}" class="btn btn-ghost btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Cart
+    </a>
+</div>
+
+<form id="checkout-form" method="POST">
+    {% csrf_token %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="checkout-card mb-4">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="fa-regular fa-address-card text-primary me-2"></i>Shipping Details
+                </h2>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="first-name" class="form-label fw-semibold small">First Name</label>
+                        <input type="text" id="first-name" name="first_name" class="form-control" required minlength="2" placeholder="Rahul">
                     </div>
-                    <div class="form-group">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input 
-                            type="email" 
-                            id="email" 
-                            name="email" 
-                            class="form-control" 
-                            required 
-                            placeholder="Enter your email (e.g., user@example.com)"
-                            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
-                            title="Please enter a valid email address (e.g., user@example.com)"
+                    <div class="col-sm-6">
+                        <label for="last-name" class="form-label fw-semibold small">Last Name</label>
+                        <input type="text" id="last-name" name="last_name" class="form-control" required minlength="2" placeholder="Sharma">
+                    </div>
+                    <div class="col-12">
+                        <label for="email" class="form-label fw-semibold small">Email Address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            required
+                            value="{{ form.email.value|default:'' }}"
+                            placeholder="you@example.com"
                         >
-                        
-                        <div id="email-error" class="invalid-feedback d-block" style="display: none; color: #dc3545;">
-                            
-                        </div>
+                        <div id="email-error" class="invalid-feedback"></div>
                     </div>
-                    <div class="form-group">
-                        <label for="address" class="form-label">Shipping Address</label>
-                        <input type="text" id="address" name="address" class="form-control" required placeholder="Enter your address">
+                    <div class="col-12">
+                        <label for="address" class="form-label fw-semibold small">Street Address</label>
+                        <input type="text" id="address" name="address" class="form-control" required placeholder="House no, Street, Area">
                     </div>
-                    <div class="row">
-                        <div class="col-6 form-group">
-                            <label for="city" class="form-label">City</label>
-                            <input type="text" id="city" name="city" class="form-control" required>
-                        </div>
-                        <div class="col-6 form-group">
-                            <label for="state" class="form-label">State</label>
-                            <input type="text" id="state" name="state" class="form-control" required>
-                        </div>
+                    <div class="col-sm-5">
+                        <label for="city" class="form-label fw-semibold small">City</label>
+                        <input type="text" id="city" name="city" class="form-control" required placeholder="Mumbai">
                     </div>
-                    <div class="form-group">
-                        <label for="zip_code" class="form-label">ZIP Code</label>
-                        <input type="text" id="zip_code" name="zip_code" class="form-control" required pattern="\d{5,6}" placeholder="Enter your ZIP code (5-6 digits)">
+                    <div class="col-sm-4">
+                        <label for="state" class="form-label fw-semibold small">State</label>
+                        <input type="text" id="state" name="state" class="form-control" required placeholder="Maharashtra">
                     </div>
-                </div>
-        
-                <div class="info-section">
-                    <h3 class="section-title">Order Information</h3>
-                    
-                    <!-- Order Items Table -->
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
-                            <thead>
-                                <tr style="background: linear-gradient(90deg, #4f8cff 0%, #ff6f61 100%); color: #fff;">
-                                    <th style="padding: 14px; text-align: left; font-weight: 600; border: none;">Product Name</th>
-                                    <th style="padding: 14px; text-align: center; font-weight: 600; border: none;">Qty</th>
-                                    <th style="padding: 14px; text-align: right; font-weight: 600; border: none;">Price</th>
-                                    <th style="padding: 14px; text-align: right; font-weight: 600; border: none;">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for item in cart_items %}
-                                <tr style="border-bottom: 1px solid #e0e0e0;">
-                                    <td style="padding: 14px; text-align: left; color: #22223b;">{{ item.product.name }}</td>
-                                    <td style="padding: 14px; text-align: center; color: #22223b; font-weight: 500;">{{ item.quantity }}</td>
-                                    <td style="padding: 14px; text-align: right; color: #22223b;">₹{{ item.product.price }}</td>
-                                    <td style="padding: 14px; text-align: right; color: var(--primary-color); font-weight: 600;">₹{{ item.total_price }}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                    <div class="col-sm-3">
+                        <label for="zip_code" class="form-label fw-semibold small">PIN / ZIP</label>
+                        <input type="text" id="zip_code" name="zip_code" class="form-control" required pattern="\d{5,6}" placeholder="400001">
                     </div>
-
-                    <!-- Total Price Summary -->
-                    <div style="background: #f0f4ff; border: 2px solid var(--primary-color); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 1.2rem; font-weight: 600; color: #22223b;">Total Amount:</span>
-                        <span style="font-size: 1.8rem; font-weight: 700; color: var(--primary-color);">₹{{ total_price }}</span>
-                    </div>
-                
-                    
-                    <h3 class="section-title">Payment Method</h3>
-                    
-                    <!-- Payment Method Radio Button -->
-                    <div style="background: #f8f9fa; border: 1px solid #e0e0e0; padding: 16px; border-radius: 8px;">
-                        <div class="form-check" style="margin-bottom: 0;">
-                            <input 
-                                class="form-check-input" 
-                                type="radio" 
-                                name="payment_method" 
-                                id="razorpay" 
-                                value="razorpay" 
-                                required
-                                checked
-                                style="width: 1.25rem; height: 1.25rem; cursor: pointer; border-color: var(--primary-color);"
-                            >
-                            <label class="form-check-label" for="razorpay" style="cursor: pointer; user-select: none; margin-left: 8px; display: flex; align-items: center; gap: 12px;">
-                                <span style="font-size: 1.3rem;">💳</span>
-                                <div>
-                                    <p style="font-size: 1.05rem; font-weight: 600; margin: 0; color: #333;">Razorpay</p>
-                                    <p style="color: #666; margin: 4px 0 0 0; font-size: 0.9rem;">Card, Net Banking, Wallets - Secure & Instant</p>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
                 </div>
             </div>
-        
-            
-            <a href="{% url 'order_list' %}" class="btn btn-primary" style="padding: 10px 20px; font-size: 16px; border-radius: 5px;">
-                <i class="fas fa-arrow-left"></i> Back
-            </a>
-            
-            <button type="submit" class="btn btn-primary">Complete Purchase</button>
-            
-        </form>
-        
+
+            <div class="checkout-card">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="fa-regular fa-credit-card text-primary me-2"></i>Payment Method
+                </h2>
+                <label class="payment-choice w-100" for="razorpay">
+                    <input class="form-check-input m-0" type="radio" name="payment_method" id="razorpay" value="razorpay" required checked>
+                    <div>
+                        <div class="fw-bold text-dark">Razorpay Checkout</div>
+                        <div class="text-muted small">UPI, Credit/Debit Card, Net Banking &amp; Wallets</div>
+                    </div>
+                    <i class="fa-solid fa-shield-halved text-primary ms-auto fs-5"></i>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="checkout-card" style="position: sticky; top: 90px;">
+                <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                <div class="mb-3">
+                    {% for item in cart_items %}
+                    <div class="summary-row">
+                        <div class="text-truncate">
+                            <span class="fw-semibold">{{ item.product.name }}</span>
+                            <span class="text-muted">× {{ item.quantity }}</span>
+                        </div>
+                        <span class="fw-semibold text-nowrap">₹{{ item.total_price }}</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">Your cart is empty.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between text-muted small mb-2">
+                    <span>Shipping</span>
+                    <span class="text-success fw-semibold">Free</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold">Total Payable</span>
+                    <span class="h4 fw-bold text-primary mb-0">₹{{ total_price }}</span>
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100 py-2" {% if not cart_items %}disabled{% endif %}>
+                    <i class="fa-solid fa-lock me-2"></i>Pay with Razorpay
+                </button>
+                <p class="text-center text-muted small mt-3 mb-0">
+                    Your payment is encrypted and verified server-side.
+                </p>
+            </div>
+        </div>
     </div>
+</form>
+{% endblock %}
 
-    <script>
-        // Email validation for checkout form
-        const emailInput = document.getElementById('email');
-        const emailError = document.getElementById('email-error');
-        const checkoutForm = document.getElementById('checkout-form');
+{% block extra_js %}
+<script>
+const emailInput = document.getElementById('email');
+const emailError = document.getElementById('email-error');
+const checkoutForm = document.getElementById('checkout-form');
+const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-        // Regex pattern for valid email
-        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+function validateEmailField() {
+    const email = emailInput.value.trim();
+    if (!email) {
+        emailInput.classList.add('is-invalid');
+        emailError.textContent = 'Email address is required.';
+        return false;
+    }
+    if (!emailPattern.test(email)) {
+        emailInput.classList.add('is-invalid');
+        emailError.textContent = 'Please enter a valid email address (e.g., user@example.com).';
+        return false;
+    }
+    emailInput.classList.remove('is-invalid');
+    emailError.textContent = '';
+    return true;
+}
 
-        function validateEmail(email) {
-            return emailPattern.test(email.trim());
-        }
-
-        // Real-time email validation as user types
-        emailInput.addEventListener('input', function() {
-            const email = this.value.trim();
-            
-            if (email === '') {
-                emailError.style.display = 'none';
-                this.classList.remove('is-invalid');
-            } else if (!validateEmail(email)) {
-                emailError.style.display = 'block';
-                emailError.textContent = 'Please enter a valid email address (e.g., user@example.com)';
-                this.classList.add('is-invalid');
-            } else {
-                emailError.style.display = 'none';
-                this.classList.remove('is-invalid');
-            }
-        });
-
-        // Validate form on submission
-        checkoutForm.addEventListener('submit', function(e) {
-            const email = emailInput.value.trim();
-            
-            // Check if email is empty
-            if (email === '') {
-                e.preventDefault();
-                emailError.style.display = 'block';
-                emailError.textContent = 'Email address is required.';
-                emailInput.classList.add('is-invalid');
-                emailInput.focus();
-                return false;
-            }
-            
-            // Check if email is valid
-            if (!validateEmail(email)) {
-                e.preventDefault();
-                emailError.style.display = 'block';
-                emailError.textContent = 'Please enter a valid email address (e.g., user@example.com)';
-                emailInput.classList.add('is-invalid');
-                emailInput.focus();
-                return false;
-            }
-        });
-
-        // Add CSS for invalid input styling
-        const style = document.createElement('style');
-        style.textContent = `
-            .is-invalid {
-                border-color: #dc3545 !important;
-                background-color: #fff5f5 !important;
-            }
-            
-            .is-invalid:focus {
-                border-color: #dc3545 !important;
-                box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.15) !important;
-            }
-        `;
-        document.head.appendChild(style);
-    </script>
-
-</body>
-</html>
+emailInput.addEventListener('input', validateEmailField);
+checkoutForm.addEventListener('submit', (e) => {
+    if (!validateEmailField()) {
+        e.preventDefault();
+        emailInput.focus();
+    }
+});
+</script>
+{% endblock %}
